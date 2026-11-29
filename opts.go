@@ -23,8 +23,6 @@ import (
 	"strings"
 
 	cnilibrary "github.com/containernetworking/cni/libcni"
-	"github.com/containernetworking/cni/pkg/invoke"
-	"github.com/containernetworking/cni/pkg/version"
 )
 
 // Opt sets options for a CNI instance
@@ -46,10 +44,7 @@ func WithPluginDir(dirs []string) Opt {
 		c.pluginDirs = dirs
 		c.cniConfig = cnilibrary.NewCNIConfig(
 			dirs,
-			&invoke.DefaultExec{
-				RawExec:       &invoke.RawExec{Stderr: os.Stderr},
-				PluginDecoder: version.PluginDecoder{},
-			},
+			newPluginExec(os.Stderr),
 		)
 		return nil
 	}

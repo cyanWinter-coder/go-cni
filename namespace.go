@@ -29,20 +29,37 @@ type Network struct {
 	ifName string
 }
 
+// pluginTypes returns the configured plugin types of the network list.
+func (n *Network) pluginTypes() []string {
+	types := make([]string, 0, len(n.config.Plugins))
+	for _, plugin := range n.config.Plugins {
+		types = append(types, plugin.Network.Type)
+	}
+	return types
+}
+
 func (n *Network) Attach(ctx context.Context, ns *Namespace) (*types100.Result, error) {
 	r, err := n.cni.AddNetworkList(ctx, n.config, ns.config(n.ifName))
 	if err != nil {
-		return nil, err
+		return nil, annotatePluginError(err, n.pluginTypes(), "ADD")
 	}
 	return types100.NewResultFromResult(r)
 }
 
 func (n *Network) Remove(ctx context.Context, ns *Namespace) error {
-	return n.cni.DelNetworkList(ctx, n.config, ns.config(n.ifName))
+	return annotatePluginError(
+		n.cni.DelNetworkList(ctx, n.config, ns.config(n.ifName)),
+		n.pluginTypes(),
+		"DEL",
+	)
 }
 
 func (n *Network) Check(ctx context.Context, ns *Namespace) error {
-	return n.cni.CheckNetworkList(ctx, n.config, ns.config(n.ifName))
+	return annotatePluginError(
+		n.cni.CheckNetworkList(ctx, n.config, ns.config(n.ifName)),
+		n.pluginTypes(),
+		"CHECK",
+	)
 }
 
 type Namespace struct {

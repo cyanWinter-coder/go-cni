@@ -24,10 +24,8 @@ import (
 	"sync"
 
 	cnilibrary "github.com/containernetworking/cni/libcni"
-	"github.com/containernetworking/cni/pkg/invoke"
 	"github.com/containernetworking/cni/pkg/types"
 	types100 "github.com/containernetworking/cni/pkg/types/100"
-	"github.com/containernetworking/cni/pkg/version"
 	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/codes"
@@ -106,10 +104,7 @@ func defaultCNIConfig() *libcni {
 			[]string{
 				DefaultCNIDir,
 			},
-			&invoke.DefaultExec{
-				RawExec:       &invoke.RawExec{Stderr: os.Stderr},
-				PluginDecoder: version.PluginDecoder{},
-			},
+			newPluginExec(os.Stderr),
 		),
 		networkCount: 1,
 	}
